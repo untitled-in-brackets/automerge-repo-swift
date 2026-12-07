@@ -19,7 +19,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/untitled-in-brackets/automerge-swift", revision: "a87560e1c50f6afb5f804d6f9ccfd8db7e41942a"),
+        .package(url: "https://github.com/untitled-in-brackets/automerge-swift", revision: "73b3ec8e8f1c25c2f2e8aa5ef10f41c53b34a192"),
         .package(url: "https://github.com/outfoxx/PotentCodables", .upToNextMajor(from: "3.1.0")),
         .package(url: "https://github.com/heckj/Base58Swift", .upToNextMajor(from: "2.1.14")),
         .package(url: "https://github.com/apple/swift-async-algorithms", from: "1.0.0"),
