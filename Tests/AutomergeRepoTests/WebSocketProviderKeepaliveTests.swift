@@ -9,7 +9,7 @@ final class WebSocketProviderKeepaliveTests: XCTestCase {
     private var server: SilentWebSocketServer!
 
     override func tearDown() async throws {
-        server.stop()
+        server?.stop()
     }
 
     private func connectedProvider(

@@ -29,6 +29,7 @@ public struct WebSocketProviderConfiguration: Sendable {
 
         /// Creates a new keepalive.
         public init(ping: String, pong: String, interval: Duration) {
+            precondition(interval > .zero, "Keepalive interval must be greater than zero")
             self.ping = ping
             self.pong = pong
             self.interval = interval
