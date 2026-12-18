@@ -158,9 +158,25 @@ public final class WebSocketProvider: NetworkProvider {
     private func startReceiveLoop(reconnectAttempts: UInt) {
         guard ongoingReceiveMessageTask == nil else { return }
         ongoingReceiveMessageTask = Task.detached {
-            await self.ongoingReceiveWebSocketMessages(reconnectAttempts: reconnectAttempts)
+            await withTaskGroup(of: Void.self) { group in
+                if let keepalive = await self.config.keepalive {
+                    group.addTask { await self.runKeepalive(keepalive) }
+                }
+                await self.ongoingReceiveWebSocketMessages(reconnectAttempts: reconnectAttempts)
+                group.cancelAll()
+            }
             if await self.config.logLevel.canTrace() {
                 Logger.websocket.trace("Terminated background read loop - socket expected to be disconnected")
+            }
+        }
+    }
+
+    /// Sends the configured ping for as long as the receive loop runs, skipping the gaps between
+    /// connections. A failed send is left to the receive loop, which sees the same broken socket.
+    private func runKeepalive(_ keepalive: WebSocketProviderConfiguration.Keepalive) async {
+        while (try? await Task.sleep(for: keepalive.interval)) != nil {
+            if peered, let webSocketTask {
+                try? await webSocketTask.send(.string(keepalive.ping))
             }
         }
     }
@@ -551,6 +567,9 @@ public final class WebSocketProvider: NetworkProvider {
             }
 
             if let encodedMessage = msgFromWebSocket {
+                if case let .string(text) = encodedMessage, text == config.keepalive?.pong {
+                    continue
+                }
                 do {
                     let msg = try attemptToDecode(encodedMessage)
                     if config.logLevel.canTrace() {
